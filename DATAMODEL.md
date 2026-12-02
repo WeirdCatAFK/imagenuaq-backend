@@ -2595,10 +2595,11 @@ Escribir el recorrido completo sirvió para esto. Cinco cosas, de la más barata
    *se convierte* en la de la primera etapa o solo registra quién la repartió. **Costaría**
    decidirlo: una línea en `convert()` si la respuesta es la primera, y una frase aquí si es la
    segunda. Hoy la respuesta de hecho es la segunda, sin haberla dicho.
-3. **`priority` es un entero sin vocabulario.** `RF-FLW-08` dice priorizar por urgencia y nunca por
-   orden de llegada, y la bandeja ordena por ese número, pero nadie dijo qué significa `1`. Dos
-   personas lo van a usar distinto la primera semana. **Costaría** un catálogo chico o, más barato,
-   tres valores nombrados en la interfaz y dichos aquí.
+3. ~~**`priority` es un entero sin vocabulario.**~~ **Resuelto.** La interfaz ofrece tres
+   niveles: Alta, Media y Baja, que se guardan como 90, 60 y 30. Un valor anterior se lee como Alta
+   desde 80 y como Media desde 50. Las solicitudes y los proyectos nuevos nacen en Media. La columna
+   sigue siendo un entero y el orden no cambia (`RF-FLW-08`), así que no hizo falta migración.
+   Las órdenes de impresión muestran la urgencia de su proyecto y se ordenan por ella.
 4. **Nada avisa cuando el estatus visible y la máquina se contradicen.** Por §8.1 no se van a
    unir, pero sí se puede ver: el proyecto ya publica `activeStageIds`. **Costaría** que la
    pantalla los muestre juntos; no es una tabla, es una vista.
