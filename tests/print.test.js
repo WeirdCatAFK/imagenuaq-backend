@@ -253,5 +253,24 @@ describe("/api/print", () => {
       const pending = await server.get("/api/print/orders?status=pending", { token: adminToken });
       assert.ok(pending.body.orders.every((o) => o.status === "pending"));
     });
+
+    test("lists the most urgent project first, not the newest order (RF-FLW-08)", async () => {
+      const urgent = await server.post("/api/projects", {
+        token: adminToken,
+        body: { title: "Cartel urgente", requester: "Rectoría", priority: 90 },
+      });
+      const calm = await server.post("/api/projects", {
+        token: adminToken,
+        body: { title: "Folder sin prisa", requester: "Bachilleres", priority: 30 },
+      });
+      const first = await createOrder({ projectId: urgent.body.project.id, trabajo: "Cartel" });
+      const second = await createOrder({ projectId: calm.body.project.id, trabajo: "Folder" });
+      assert.equal(first.status, 201);
+      assert.equal(second.status, 201);
+
+      const list = await server.get("/api/print/orders", { token: adminToken });
+      const ids = list.body.orders.map((o) => o.id);
+      assert.ok(ids.indexOf(first.body.order.id) < ids.indexOf(second.body.order.id));
+    });
   });
 });

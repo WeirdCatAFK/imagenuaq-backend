@@ -5908,7 +5908,8 @@ class Query {
          join print_machines pm on pm.id = po.machine_id
         where ($1::text is null or po.status = $1)
           and ($2::bigint is null or po.project_id = $2)
-        order by po.created_at desc`,
+        -- The most urgent project first, never by arrival (RF-FLW-08); between equals, the oldest.
+        order by p.priority desc, po.created_at, po.id`,
       [status, projectId],
     );
   }
