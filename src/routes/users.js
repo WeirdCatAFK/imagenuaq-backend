@@ -4,6 +4,7 @@ import express, { Router } from 'express';
 
 import users, { PICTURE_TYPES } from '../access/orchestration/users.js';
 import auth from '../access/orchestration/auth.js';
+import staffNotes from '../access/orchestration/staffNotes.js';
 import { authenticate, requirePermission, requireRole } from '../middlewares/auth.js';
 import { idParam } from '../utils/params.js';
 
@@ -51,6 +52,31 @@ router.get('/:id/picture', async (req, res) => {
 
 router.put('/:id/role', requirePermission('user.role'), async (req, res) => {
   res.json({ user: await users.setRole(userId(req), req.body?.roleId, req.user) });
+});
+
+/** Private notes on staff, read and written only by their author, gated like «Empleados» (§2.24). */
+const notesGate = requirePermission('user.role');
+const noteId = (req) => idParam(req, 'noteId', 'note id');
+
+router.get('/notes/counts', notesGate, async (req, res) => {
+  res.json({ counts: await staffNotes.counts(req.user) });
+});
+
+router.get('/:id/notes', notesGate, async (req, res) => {
+  res.json({ notes: await staffNotes.list(userId(req), req.user) });
+});
+
+router.post('/:id/notes', notesGate, async (req, res) => {
+  res.status(201).json({ note: await staffNotes.create(userId(req), req.body ?? {}, req.user) });
+});
+
+router.patch('/:id/notes/:noteId', notesGate, async (req, res) => {
+  res.json({ note: await staffNotes.update(noteId(req), req.body ?? {}, req.user) });
+});
+
+router.delete('/:id/notes/:noteId', notesGate, async (req, res) => {
+  await staffNotes.remove(noteId(req), req.user);
+  res.status(204).end();
 });
 
 router.use(requireRole('admin'));

@@ -644,6 +644,58 @@ class Query {
     return row ?? null;
   }
 
+  /** The author's own notes about one person, newest first. Never another author's (§2.24). */
+  async listStaffNotes(authorId, subjectId) {
+    return this.#rows(
+      `select id, subject_id, body, created_at, updated_at
+         from staff_notes
+        where author_id = $1 and subject_id = $2
+        order by created_at desc, id desc`,
+      [authorId, subjectId],
+    );
+  }
+
+  /** How many notes the author keeps on each person, for the counts in «Empleados». */
+  async countStaffNotes(authorId) {
+    return this.#rows(
+      `select subject_id, count(*)::int as count
+         from staff_notes
+        where author_id = $1
+        group by subject_id`,
+      [authorId],
+    );
+  }
+
+  async createStaffNote(authorId, subjectId, body) {
+    const [row] = await this.#rows(
+      `insert into staff_notes (author_id, subject_id, body)
+       values ($1, $2, $3)
+       returning id, subject_id, body, created_at, updated_at`,
+      [authorId, subjectId, body],
+    );
+    return row;
+  }
+
+  /** Rewrites a note. Null when the note is not the author's, so another's reads as missing. */
+  async updateStaffNote(authorId, noteId, body) {
+    const [row] = await this.#rows(
+      `update staff_notes set body = $3, updated_at = current_timestamp
+        where id = $2 and author_id = $1
+        returning id, subject_id, body, created_at, updated_at`,
+      [authorId, noteId, body],
+    );
+    return row ?? null;
+  }
+
+  /** Deletes a note. Null when the note is not the author's. */
+  async deleteStaffNote(authorId, noteId) {
+    const [row] = await this.#rows(
+      "delete from staff_notes where id = $2 and author_id = $1 returning id, subject_id",
+      [authorId, noteId],
+    );
+    return row ?? null;
+  }
+
   /** The fallback contract type when none was named; `contract_type_id` is NOT NULL. */
   async firstContractType() {
     const [row] = await this.#rows(

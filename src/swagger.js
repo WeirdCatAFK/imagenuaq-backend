@@ -3183,6 +3183,163 @@ export function buildOpenApiDocument() {
           },
         },
       },
+      '/api/users/notes/counts': {
+        get: {
+          tags: ['users'],
+          summary: 'How many private notes the caller keeps on each person',
+          description: 'Needs `user.role`, the permission that opens «Empleados». Only the author reads, edits or deletes a note; another admin sees none (DATAMODEL.md §2.24). The audit records who wrote about whom, never the text.',
+          responses: {
+            200: {
+              description: 'A map of users.id to how many notes the caller keeps on them.',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { counts: { type: 'object', additionalProperties: { type: 'integer' } } },
+                  },
+                },
+              },
+            },
+            401: UNAUTHORIZED,
+            403: FORBIDDEN,
+          },
+        },
+      },
+      '/api/users/{id}/notes': {
+        get: {
+          tags: ['users'],
+          summary: 'Private notes of the caller about a person, newest first',
+          description: 'Needs `user.role`, the permission that opens «Empleados». Only the author reads, edits or deletes a note; another admin sees none (DATAMODEL.md §2.24). The audit records who wrote about whom, never the text.',
+          parameters: [pathId('id', 'users.id')],
+          responses: {
+            200: {
+            description: 'Notes of the caller about this person. Never those of another author.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: { notes: { type: 'array', items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'integer' },
+                    subjectId: { type: 'integer', description: 'users.id the note is about' },
+                    body: { type: 'string', maxLength: 5000 },
+                    createdAt: { type: 'string', format: 'date-time' },
+                    updatedAt: { type: 'string', format: 'date-time' },
+                  },
+                } } },
+                },
+              },
+            },
+          },
+            401: UNAUTHORIZED,
+            403: FORBIDDEN,
+            404: errorResponse('No such user.', 'User not found.'),
+          },
+        },
+        post: {
+          tags: ['users'],
+          summary: 'Write a private note about a person',
+          description: 'Needs `user.role`, the permission that opens «Empleados». Only the author reads, edits or deletes a note; another admin sees none (DATAMODEL.md §2.24). The audit records who wrote about whom, never the text.',
+          parameters: [pathId('id', 'users.id')],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['body'],
+                  properties: { body: { type: 'string', minLength: 1, maxLength: 5000 } },
+                },
+              },
+            },
+          },
+          responses: {
+            201: {
+            description: 'The note.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: { note: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'integer' },
+                    subjectId: { type: 'integer', description: 'users.id the note is about' },
+                    body: { type: 'string', maxLength: 5000 },
+                    createdAt: { type: 'string', format: 'date-time' },
+                    updatedAt: { type: 'string', format: 'date-time' },
+                  },
+                } },
+                },
+              },
+            },
+          },
+            400: errorResponse('An empty or too long body.', 'body is required.'),
+            401: UNAUTHORIZED,
+            403: FORBIDDEN,
+            404: errorResponse('No such user.', 'User not found.'),
+          },
+        },
+      },
+      '/api/users/{id}/notes/{noteId}': {
+        patch: {
+          tags: ['users'],
+          summary: 'Rewrite a note of the caller',
+          description: 'Needs `user.role`, the permission that opens «Empleados». Only the author reads, edits or deletes a note; another admin sees none (DATAMODEL.md §2.24). The audit records who wrote about whom, never the text.',
+          parameters: [pathId('id', 'users.id'), { name: 'noteId', in: 'path', required: true, schema: { type: 'integer', minimum: 1 }, description: 'staff_notes.id' }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['body'],
+                  properties: { body: { type: 'string', minLength: 1, maxLength: 5000 } },
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+            description: 'The rewritten note.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: { note: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'integer' },
+                    subjectId: { type: 'integer', description: 'users.id the note is about' },
+                    body: { type: 'string', maxLength: 5000 },
+                    createdAt: { type: 'string', format: 'date-time' },
+                    updatedAt: { type: 'string', format: 'date-time' },
+                  },
+                } },
+                },
+              },
+            },
+          },
+            400: errorResponse('An empty or too long body.', 'body is required.'),
+            401: UNAUTHORIZED,
+            403: FORBIDDEN,
+            404: errorResponse('No such note of the caller, including a note by another author.', 'Note not found.'),
+          },
+        },
+        delete: {
+          tags: ['users'],
+          summary: 'Delete a note of the caller',
+          description: 'Needs `user.role`, the permission that opens «Empleados». Only the author reads, edits or deletes a note; another admin sees none (DATAMODEL.md §2.24). The audit records who wrote about whom, never the text.',
+          parameters: [pathId('id', 'users.id'), { name: 'noteId', in: 'path', required: true, schema: { type: 'integer', minimum: 1 }, description: 'staff_notes.id' }],
+          responses: {
+            204: { description: 'Deleted.' },
+            401: UNAUTHORIZED,
+            403: FORBIDDEN,
+            404: errorResponse('No such note of the caller, including a note by another author.', 'Note not found.'),
+          },
+        },
+      },
       '/api/users/search': {
         get: {
           tags: ['users'],

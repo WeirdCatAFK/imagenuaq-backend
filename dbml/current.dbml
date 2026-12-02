@@ -1109,6 +1109,21 @@ Table "photo_downloads" {
   Note: 'Cada descarga de una foto final: quién ya descargó.'
 }
 
+Table "staff_notes" {
+  "id" int8 [pk, not null, increment]
+  "author_id" int8 [not null]
+  "subject_id" int8 [not null, note: 'De quién trata la nota.']
+  "body" text [not null]
+  "created_at" timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    (author_id, subject_id, created_at) [type: btree, name: "staff_notes_author_subject"]
+  }
+  Note: '''Notas privadas de una persona sobre otra. Toda lectura filtra por author_id: nadie más las ve.
+CHECK staff_notes_body_length: (char_length(body) >= 1) AND (char_length(body) <= 5000)'''
+}
+
 Ref "absence_status_history_changed_by_fkey":"users"."id" < "absence_status_history"."changed_by"
 
 Ref "absence_status_history_event_id_fkey":"absences"."event_id" < "absence_status_history"."event_id" [delete: cascade]
@@ -1372,6 +1387,10 @@ Ref "sheets_microsoft_account_id_fkey":"microsoft_accounts"."id" < "sheets"."mic
 Ref "sheets_registered_by_fkey":"users"."id" < "sheets"."registered_by"
 
 Ref "sheets_schema_version_id_fkey":"schema_versions"."id" < "sheets"."schema_version_id"
+
+Ref "staff_notes_author_id_fkey":"users"."id" < "staff_notes"."author_id" [delete: cascade]
+
+Ref "staff_notes_subject_id_fkey":"users"."id" < "staff_notes"."subject_id" [delete: cascade]
 
 Ref "statuses_area_id_fkey":"areas"."id" < "statuses"."area_id"
 

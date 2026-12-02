@@ -1102,6 +1102,26 @@ y ese valor se cambia por grupo. Al marcar un folio como listo, `expires_at` es 
 El portal deja de editar datos una vez pagado el folio. Desde ahí corrige la mesa. En la mesa,
 escanear la hoja abre su folio. Así se elige a quién van las fotos sin leer nombres.
 
+### 2.24 Notas privadas sobre el personal: solo las lee quien las escribe
+
+Coordinación pidió una libreta para llevar notas sobre su gente que nadie más vea. Es un
+requisito nuevo, posterior a las entrevistas, todavía sin número `RF-USR` asignado en
+`docs/Requerimientos funcionales.docx`.
+
+- **Quién escribe.** Cualquiera que pueda abrir «Empleados», es decir, con `user.role`. No hay
+  permiso nuevo.
+- **Quién lee.** Solo el autor. Cada consulta de `staff_notes` filtra por `author_id` en el SQL,
+  así que ni otra persona de coordinación las ve. La nota de otro autor responde 404, igual que una
+  que no existe.
+- **Qué no sale de ahí.** La bitácora (`RF-USR-07`) registra que alguien escribió, cambió o borró
+  una nota sobre quién, nunca el texto. Las notas no entran a búsquedas, exportaciones,
+  notificaciones ni al socket.
+- **Borrar es borrar.** La fila se elimina. Si se elimina la cuenta del autor o de la persona, sus
+  notas se van con ella (`ON DELETE CASCADE`).
+
+Queda por confirmar con la oficina jurídica o de transparencia de la universidad qué se puede
+escribir ahí y cuánto tiempo se guarda.
+
 ## 3. Trazabilidad
 
 La columna **Estado** dice si la tabla citada existe hoy: ✔ implementado, ◑ parcial,
@@ -1164,6 +1184,7 @@ La columna **Estado** dice si la tabla citada existe hoy: ✔ implementado, ◑ 
 | RF-USR-01, RF-USR-02            | `users`, `areas`, `area_members`, `roles`                                                                   | ✔ |
 | RF-USR-03, RF-USR-04            | `area_members` + `area_hierarchy` (§5.5): el área propia y, recorriendo el árbol, todo lo que cuelga de ella | ✔ |
 | RF-USR-05, RF-USR-10            | `permissions` + `role_permissions` (§5.2)                                                                      | ✔ |
+| Notas privadas (RF-USR sin número) | `staff_notes`, leídas solo por su autor (§2.24)                                                               | ✔ |
 | RF-USR-07                       | `logs` con `target_table`/`target_id` (§5.3)                                                                 | ✔ |
 | RF-USR-09                       | `areas` + `area_hierarchy` (§5.5): un área y una coordinación son la misma tabla; `Coordinación` es la raíz sembrada y `DEFAULT_AREA` el padre por omisión | ✔ |
 

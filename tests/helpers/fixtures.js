@@ -57,6 +57,7 @@ export const TEST_STATUS_PREFIX = 'zztest_';
  * reference; a new table a test writes to belongs here in that order.
  */
 const UNSEEDED_TABLES = [
+  'staff_notes',
   'photo_downloads',
   'photo_files',
   'photo_folios',
