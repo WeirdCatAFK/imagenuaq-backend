@@ -39,6 +39,7 @@ function shapeOrder(row) {
     projectKey: row.project_key,
     projectTitle: row.project_title,
     projectRequester: row.project_requester,
+    projectPriority: row.project_priority,
     orderNumber: row.order_number,
     machineId: row.machine_id,
     machineName: row.machine_name,

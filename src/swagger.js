@@ -7434,6 +7434,7 @@ const EXTRA_SCHEMAS = {
       projectKey: { type: ['string', 'null'] },
       projectTitle: { type: ['string', 'null'] },
       projectRequester: { type: ['string', 'null'] },
+      projectPriority: { type: 'integer', description: 'Urgency of the project, 0 to 100.' },
       orderNumber: { type: 'string', description: 'Numbered per year.' },
       machineId: { type: 'integer' },
       machineName: { type: ['string', 'null'] },

@@ -5902,7 +5902,7 @@ class Query {
   async listPrintOrders({ status = null, projectId = null } = {}) {
     return this.#rows(
       `select po.*, p.key as project_key, p.title as project_title,
-              p.requester as project_requester, pm.name as machine_name
+              p.requester as project_requester, p.priority as project_priority, pm.name as machine_name
          from print_orders po
          join projects p on p.id = po.project_id
          join print_machines pm on pm.id = po.machine_id
@@ -5917,7 +5917,7 @@ class Query {
   async getPrintOrder(id) {
     const [row] = await this.#rows(
       `select po.*, p.key as project_key, p.title as project_title,
-              p.requester as project_requester, pm.name as machine_name
+              p.requester as project_requester, p.priority as project_priority, pm.name as machine_name
          from print_orders po
          join projects p on p.id = po.project_id
          join print_machines pm on pm.id = po.machine_id
