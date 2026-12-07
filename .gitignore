@@ -2,10 +2,21 @@ node_modules/
 .env
 .env.*
 !.env.example
+# Committed: it holds only non-secret test overrides. The test DATABASE_URL is derived
+# from .env at runtime by tests/helpers/env.js, never written here.
+!.env.test
 *.log
 coverage/
 dist/
 .DS_Store
+CLAUDE.md
 
-# Prisma writes generated artifacts here; migrations themselves are committed.
-prisma/generated/
+# MinIO AIStor - datos de ejecución local
+/tests/minio/disk1/
+/tests/minio/disk2/
+/tests/minio/disk3/
+/tests/minio/disk4/
+/tests/minio/disk4/
+
+# MinIO AIStor - licencia local
+/minio.license
